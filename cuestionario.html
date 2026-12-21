@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Beethoven, Sinfonía n.º 7, II</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Los mismos colores, letra y tarjetas que index.html. */
+  :root {
+    --fondo: #f6f8fb; --papel: #ffffff; --tinta: #17202b; --suave: #5b6675;
+    --linea: #dde3ea; --azul: #005bff; --azul-claro: #e8efff; --barra: #17202b;
+    --bien: #1b7a3a; --bien-claro: #e6f4ea; --mal: #b3261e; --mal-claro: #fbe9e7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo: #10151c; --papel: #18202a; --tinta: #e8edf3; --suave: #9aa6b4;
+      --linea: #2a3542; --azul: #5c95ff; --azul-claro: #1c2a45; --barra: #0b0f14;
+      --bien: #6fcf8f; --bien-claro: #16301f; --mal: #ff8a80; --mal-claro: #3a1b1a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo: #10151c; --papel: #18202a; --tinta: #e8edf3; --suave: #9aa6b4;
+    --linea: #2a3542; --azul: #5c95ff; --azul-claro: #1c2a45; --barra: #0b0f14;
+    --bien: #6fcf8f; --bien-claro: #16301f; --mal: #ff8a80; --mal-claro: #3a1b1a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta);
+         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--barra); color: #fff; padding: 14px 16px; }
+  header .marco, main { max-width: 720px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  header p { margin: 2px 0 0; font-size: 14px; color: #b9c3cf; }
+  main { padding: 24px 16px 48px; }
+  .aviso { color: var(--suave); margin: 0 0 24px; }
+  article { background: var(--papel); border: 1px solid var(--linea); border-radius: 12px;
+            padding: 20px; margin-bottom: 24px; }
+  article h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+  .creditos { margin: 0 0 16px; font-size: 14px; color: var(--suave); }
+  .paso { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--suave);
+          margin: 0 0 8px; font-weight: 600; }
+  .pregunta { font-size: 18px; font-weight: 600; margin: 16px 0 12px; }
+  .sonando { min-height: 1.5em; font-size: 14px; color: var(--azul); margin: 8px 0 0; }
+  button { font: inherit; font-size: 16px; color: var(--azul); background: var(--azul-claro);
+           border: 1px solid transparent; border-radius: 8px; padding: 10px 14px; cursor: pointer;
+           text-align: left; }
+  button:hover:not(:disabled) { border-color: var(--azul); }
+  button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+  button:disabled { cursor: default; }
+  .escuchar { font-weight: 600; }
+  .escuchar[aria-pressed="true"] { background: var(--azul); color: #fff; }
+  .opciones { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .opciones button { width: 100%; min-height: 48px; }
+  .opciones.compases { grid-template-columns: repeat(3, 1fr); }
+  .opciones.compases button { text-align: center; font-size: 18px; font-weight: 600; }
+  .opciones button.correcta { background: var(--bien-claro); color: var(--bien); border-color: var(--bien); }
+  .opciones button.equivocada { background: var(--mal-claro); color: var(--mal); border-color: var(--mal); }
+  .opciones button:disabled:not(.correcta):not(.equivocada) { opacity: .55; }
+  .correccion { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; }
+  .correccion.bien { background: var(--bien-claro); color: var(--bien); }
+  .correccion.mal { background: var(--mal-claro); color: var(--mal); }
+  .correccion strong { display: block; }
+  .acciones { margin: 20px 0 0; }
+  .siguiente { background: var(--azul); color: #fff; font-weight: 600; }
+  .puntos { font-size: 28px; font-weight: 600; margin: 8px 0; }
+  .resumen { list-style: none; margin: 16px 0 0; padding: 0; }
+  .resumen li { padding: 8px 0; border-top: 1px solid var(--linea); }
+  .resumen .si { color: var(--bien); font-weight: 600; }
+  .resumen .no { color: var(--mal); font-weight: 600; }
+  .error { color: var(--mal); }
+  @media (max-width: 420px) {
+    article { padding: 16px; }
+    .opciones.compases { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="marco">
+    <h1>Educación auditiva</h1>
+    <p>Cuestionario sobre un fragmento</p>
+  </div>
+</header>
+<main>
+  <p class="aviso">Escucha y responde. Puedes escuchar cada pasaje tantas veces como quieras
+  antes de contestar. Al responder verás enseguida si has acertado. No se guarda nada.</p>
+  <article id="cuestionario"><p>Cargando…</p></article>
+</main>
+<script>
+"use strict";
+
+// ----------------------------------------------------------------------------------------
+// Lo que no está en auditivo.json: las preguntas, las opciones y las respuestas correctas.
+// El audio, el compás, la rejilla y las unidades se leen de auditivo.json.
+// ----------------------------------------------------------------------------------------
+const FRAGMENTO = "BEE-SYM-C51";
+
+// Pregunta del compás: opciones en orden fijo. La correcta es la del campo «compas».
+const OPCIONES_COMPAS = ["2/2", "2/4", "3/4", "4/4", "3/8", "6/8"];
+
+const OPCIONES_MODO = [
+  "Empieza en menor y termina en menor",
+  "Empieza en menor y termina en Mayor",
+  "Empieza en Mayor y termina en Mayor",
+  "Empieza en Mayor y termina en menor",
+];
+const OPCIONES_CADENCIA = [
+  "Cadencia auténtica perfecta",
+  "Cadencia auténtica imperfecta",
+  "Semicadencia",
+  "Cadencia rota",
+  "Cadencia plagal",
+];
+
+// Cada frase: el nombre de su unidad en auditivo.json y sus respuestas.
+const FRASES = [
+  { unidad: "A",
+    modo: "Empieza en menor y termina en Mayor",
+    cadencia: "Cadencia auténtica imperfecta",
+    explicacionModo: "Empieza en la menor y termina en Do mayor.",
+    explicacionCadencia: "Termina en Do mayor con la soprano en sol, no en la tónica." },
+  { unidad: "Segunda parte",
+    modo: "Empieza en Mayor y termina en menor",
+    cadencia: "Cadencia auténtica perfecta",
+    explicacionModo: "Empieza en Mayor y vuelve a la menor.",
+    explicacionCadencia: "Termina en la menor con la soprano en la tónica." },
+  { unidad: "Repetición",
+    modo: "Empieza en Mayor y termina en menor",
+    cadencia: "Cadencia auténtica perfecta",
+    explicacionModo: "Es la repetición exacta de la frase 2: empieza en Mayor y vuelve a la menor.",
+    explicacionCadencia: "Como la frase 2: termina en la menor con la soprano en la tónica." },
+];
+
+// ----------------------------------------------------------------------------------------
+
+function elemento(etiqueta, propiedades = {}, ...hijos) {
+  const e = Object.assign(document.createElement(etiqueta), propiedades);
+  e.append(...hijos);
+  return e;
+}
+
+// «16.2» → segundo del audio, con la rejilla del fragmento (como en index.html).
+function segundo(frag, posicion) {
+  const [compas, tiempo = 1] = posicion.split(".").map(Number);
+  const inicio = frag.rejilla.find(([c]) => c === compas);
+  const siguiente = frag.rejilla.find(([c]) => c === compas + 1);
+  if (!inicio) throw new Error(`El c. ${compas} no está en la rejilla.`);
+  if (tiempo === 1 || !siguiente) return inicio[1];
+  return inicio[1] + (tiempo - 1) / frag.compas[0] * (siguiente[1] - inicio[1]);
+}
+
+// «3.1»–«11.1» → «cc. 3-10»
+function compases(desde, hasta) {
+  const a = parseInt(desde, 10);
+  const [hc, ht = 1] = hasta.split(".").map(Number);
+  const b = ht === 1 ? hc - 1 : hc;
+  return a === b ? `c. ${a}` : `cc. ${a}-${b}`;
+}
+
+// Prepara las siete preguntas con los datos del fragmento. Si algo no cuadra, avisa.
+function preparar(frag) {
+  if (!frag) throw new Error(`No está el fragmento ${FRAGMENTO} en auditivo.json.`);
+  const compasCorrecto = `${frag.compas[0]}/${frag.compas[1]}`;
+  if (!OPCIONES_COMPAS.includes(compasCorrecto))
+    throw new Error(`El compás de auditivo.json (${compasCorrecto}) no está entre las opciones.`);
+
+  const primero = `${frag.rejilla[0][0]}.1`;
+  const ultimo = `${frag.rejilla[frag.rejilla.length - 1][0]}.1`;
+  const preguntas = [{
+    paso: "Pregunta 1 de 7 · El fragmento entero",
+    pasaje: { texto: "el fragmento entero", detalle: compases(primero, ultimo), desde: primero, hasta: ultimo },
+    texto: "¿En qué compás está escrito este fragmento?",
+    opciones: OPCIONES_COMPAS, correcta: compasCorrecto, claseOpciones: "compases",
+    explicacion: `Está en ${compasCorrecto}.`,
+  }];
+
+  FRASES.forEach((f, i) => {
+    const u = frag.unidades.find(([nombre, , , padre]) => nombre === f.unidad && padre === null);
+    if (!u) throw new Error(`No está la unidad «${f.unidad}» en auditivo.json.`);
+    const [, desde, hasta] = u;
+    const pasaje = { texto: `la frase ${i + 1}`, detalle: compases(desde, hasta), desde, hasta };
+    const n = 2 + i * 2;
+    preguntas.push({
+      paso: `Pregunta ${n} de 7 · Frase ${i + 1} (${pasaje.detalle})`, pasaje,
+      texto: "¿Cómo se mueve esta frase?",
+      opciones: OPCIONES_MODO, correcta: f.modo, explicacion: f.explicacionModo,
+    }, {
+      paso: `Pregunta ${n + 1} de 7 · Frase ${i + 1} (${pasaje.detalle})`, pasaje,
+      texto: "¿Con qué cadencia termina?",
+      opciones: OPCIONES_CADENCIA, correcta: f.cadencia, explicacion: f.explicacionCadencia,
+    });
+  });
+  return preguntas;
+}
+
+function montar(frag, preguntas) {
+  const tarjeta = document.getElementById("cuestionario");
+  // Sin reproducción automática: el audio solo suena cuando el alumno pulsa «Escuchar».
+  const audio = elemento("audio", { preload: "metadata", src: frag.audio });
+  let fin = null, botonActivo = null;
+  const respuestas = [];
+
+  function parar() { audio.pause(); }
+  function vigilar() {
+    if (fin !== null && audio.currentTime >= fin) { audio.pause(); return; }
+    if (!audio.paused) requestAnimationFrame(vigilar);
+  }
+  audio.addEventListener("play", () => requestAnimationFrame(vigilar));
+  // Con la pestaña en segundo plano, «timeupdate» sigue llegando y para el audio igualmente.
+  audio.addEventListener("timeupdate", () => {
+    if (fin !== null && !audio.paused && audio.currentTime >= fin) audio.pause();
+  });
+  audio.addEventListener("pause", () => {
+    if (!audio.paused) return;
+    fin = null;
+    if (botonActivo) botonActivo.desactivar();
+    botonActivo = null;
+  });
+
+  function botonEscuchar(pasaje) {
+    const etiqueta = `▶ Escuchar ${pasaje.texto}`;
+    const sonando = elemento("p", { className: "sonando" });
+    sonando.setAttribute("aria-live", "polite");
+    const b = elemento("button", { type: "button", className: "escuchar" }, etiqueta);
+    b.setAttribute("aria-pressed", "false");
+    b.desactivar = () => { b.textContent = etiqueta; b.setAttribute("aria-pressed", "false"); sonando.textContent = ""; };
+    b.addEventListener("click", () => {
+      if (botonActivo === b) { parar(); return; }
+      parar();
+      audio.currentTime = segundo(frag, pasaje.desde);
+      fin = segundo(frag, pasaje.hasta);
+      botonActivo = b;
+      b.textContent = "■ Parar"; b.setAttribute("aria-pressed", "true");
+      audio.play().then(() => { if (botonActivo === b) sonando.textContent = `Sonando: ${pasaje.texto} (${pasaje.detalle})`; })
+        .catch(() => { sonando.textContent = "No se ha podido reproducir el audio."; });
+    });
+    return [b, sonando];
+  }
+
+  function mostrar(i) {
+    parar();
+    const p = preguntas[i];
+    const lista = elemento("ul", { className: `opciones ${p.claseOpciones || ""}` });
+    const correccion = elemento("div");
+    correccion.setAttribute("aria-live", "polite");
+    const acciones = elemento("p", { className: "acciones" });
+    const botones = p.opciones.map((texto) => {
+      const b = elemento("button", { type: "button" }, texto);
+      b.addEventListener("click", () => {
+        const acierto = texto === p.correcta;
+        respuestas[i] = { acierto, elegida: texto };
+        for (const o of botones) {
+          o.disabled = true;
+          if (o.textContent === p.correcta) o.classList.add("correcta");
+        }
+        if (!acierto) b.classList.add("equivocada");
+        correccion.className = `correccion ${acierto ? "bien" : "mal"}`;
+        correccion.replaceChildren(
+          elemento("strong", {}, acierto ? "¡Correcto!" : `No. La respuesta correcta es: ${p.correcta}.`),
+          p.explicacion);
+        const ultima = i === preguntas.length - 1;
+        const seguir = elemento("button", { type: "button", className: "siguiente" },
+          ultima ? "Ver el resultado" : "Siguiente pregunta →");
+        seguir.addEventListener("click", () => ultima ? resultado() : mostrar(i + 1));
+        acciones.replaceChildren(seguir);
+        seguir.focus();
+      });
+      lista.append(elemento("li", {}, b));
+      return b;
+    });
+
+    tarjeta.replaceChildren(
+      elemento("h2", {}, frag.obra),
+      elemento("p", { className: "creditos" }, `Grabación: ${frag.creditoAudio}.`),
+      elemento("p", { className: "paso" }, p.paso),
+      ...botonEscuchar(p.pasaje),
+      elemento("p", { className: "pregunta" }, p.texto),
+      lista, correccion, acciones, audio);
+    window.scrollTo({ top: 0 });
+  }
+
+  function resultado() {
+    parar();
+    const aciertos = respuestas.filter((r) => r && r.acierto).length;
+    const resumen = elemento("ul", { className: "resumen" });
+    preguntas.forEach((p, i) => {
+      const r = respuestas[i];
+      resumen.append(elemento("li", {},
+        elemento("span", { className: r.acierto ? "si" : "no" }, r.acierto ? "✓ " : "✗ "),
+        `${p.paso.replace(/ de 7/, "")}. ${p.texto} `,
+        elemento("br"),
+        r.acierto ? `Respuesta: ${p.correcta}.` : `Contestaste «${r.elegida}»; la correcta es «${p.correcta}».`));
+    });
+    const otraVez = elemento("button", { type: "button", className: "siguiente" }, "Empezar de nuevo");
+    otraVez.addEventListener("click", () => { respuestas.length = 0; mostrar(0); });
+    tarjeta.replaceChildren(
+      elemento("h2", {}, frag.obra),
+      elemento("p", { className: "paso" }, "Resultado"),
+      elemento("p", { className: "puntos" }, `${aciertos} de ${preguntas.length} aciertos`),
+      resumen,
+      elemento("p", { className: "acciones" }, otraVez),
+      audio);
+    window.scrollTo({ top: 0 });
+  }
+
+  mostrar(0);
+}
+
+(async () => {
+  const tarjeta = document.getElementById("cuestionario");
+  try {
+    const datos = await (await fetch("auditivo.json", { cache: "no-cache" })).json();
+    const frag = datos.fragmentos[FRAGMENTO];
+    montar(frag, preparar(frag));
+  } catch (e) {
+    tarjeta.replaceChildren(elemento("p", { className: "error" }, `No se ha podido preparar el cuestionario: ${e.message}`));
+  }
+})();
+</script>
+</body>
+</html>
